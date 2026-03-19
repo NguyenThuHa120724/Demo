@@ -1,0 +1,32 @@
+name: HUTECH CI/CD Docker Pipeline
+
+# Kích hoạt quy trình khi có hành động push vào nhánh main
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Robot lấy mã nguồn từ GitHub (Action Checkout)
+      - name: Checkout mã nguồn
+        uses: actions/checkout@v4
+
+      # 2. Robot đăng nhập vào Docker Hub (Action Docker Login)
+      # Sử dụng Secrets DOCKER_USERNAME và DOCKER_PASSWORD đã cấu hình
+      - name: Đăng nhập Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      # 3. Robot Đóng gói và Đẩy Image (Action Build and Push)
+      # Tự động đọc Dockerfile và đẩy lên Repository nguyenthuha0786/cle
+      - name: Build và Push Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: nguyenthuha0786/cle:latest
